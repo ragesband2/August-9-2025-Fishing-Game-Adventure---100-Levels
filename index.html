@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fishing Game Adventure - 100 Levels</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #87CEEB 0%, #1E90FF 100%);
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Game Container */
+        #gameContainer {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Water Area */
+        #waterArea {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to bottom, rgba(0, 119, 190, 0.7) 0%, rgba(0, 50, 100, 0.9) 100%);
+            overflow: hidden;
+        }
+
+        /* Fish */
+        .fish {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+
+        .fish.type1 {
+            background-image: url('https://picsum.photos/seed/fish1/60/30.jpg');
+        }
+
+        .fish.type2 {
+            background-image: url('https://picsum.photos/seed/fish2/60/30.jpg');
+        }
+
+        .fish.type3 {
+            background-image: url('https://picsum.photos/seed/fish3/60/30.jpg');
+        }
+
+        .fish.type4 {
+            background-image: url('https://picsum.photos/seed/fish4/60/30.jpg');
+        }
+
+        .fish.type5 {
+            background-image: url('https://picsum.photos/seed/fish5/60/30.jpg');
+        }
+
+        /* Fishing Rod */
+        #fishingRod {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            width: 10px;
+            height: 200px;
+            background: linear-gradient(to bottom, #8B4513, #A0522D);
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+
+        #fishingLine {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 0;
+            background: #FFFFFF;
+            transform-origin: top center;
+            transform: translateX(-50%);
+            transition: height 0.5s ease;
+            z-index: 9;
+        }
+
+        #hook {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: #C0C0C0;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            z-index: 11;
+        }
+
+        /* HUD Elements */
+        .hud-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        .hud-panel {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Core Player Status */
+        .player-status {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .status-bar {
+            width: 200px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .status-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .health-fill {
+            background: linear-gradient(to right, #FF3333, #FF6666);
+        }
+
+        .stamina-fill {
+            background: linear-gradient(to right, #33FF33, #66FF66);
+        }
+
+        .xp-fill {
+            background: linear-gradient(to right, #3333FF, #6666FF);
+        }
+
+        .status-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Level & Score */
+        .level-score {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .level-indicator {
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .score-display {
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Minimap */
+        .minimap {
+            width: 150px;
+            height: 150px;
+            background: rgba(0, 50, 100, 0.7);
+            border: 2px solid #FFFFFF;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .minimap-player {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FF0000;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .minimap-fish {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #FFFF00;
+            border-radius: 50%;
+        }
+
+        /* Inventory */
+        .inventory {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .inventory-slot {
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #FFFFFF;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .inventory-slot.highlight {
+            border-color: #FFFF00;
+            box-shadow: 0 0 10px #FFFF00;
+        }
+
+        .item-count {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 3px;
+            padding: 2px 4px;
+            font-size: 10px;
+        }
+
+        /* AI Commentary */
+        .ai-commentary {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 20px;
+            max-width: 80%;
+            text-align: center;
+            font-size: 16px;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .ai-commentary.show {
+            opacity: 1;
+        }
+
+        /* Game Controls */
+        .game-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 2px solid #FFFFFF;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Level Complete Screen */
+        .level-complete {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .level-complete.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .complete-content {
+            background: linear-gradient(135deg, #1E90FF, #00BFFF);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+        }
+
+        .complete-title {
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .complete-stats {
+            margin: 20px 0;
+            font-size: 18px;
+        }
+
+        .complete-btn {
+            background: #FFFFFF;
+            color: #1E90FF;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .complete-btn:hover {
+            background: #F0F8FF;
+            transform: scale(1.05);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1E90FF, #00BFFF);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            transition: opacity 0.5s ease;
+        }
+
+        .start-screen.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .game-title {
+            font-size: 48px;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .game-subtitle {
+            font-size: 24px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            background: #FFFFFF;
+            color: #1E90FF;
+            border: none;
+            border-radius: 30px;
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-btn:hover {
+            background: #F0F8FF;
+            transform: scale(1.05);
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 2px solid #FFFFFF;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 150;
+            font-size: 20px;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1E90FF, #00BFFF);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 400;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-text {
+            font-size: 24px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: #FFFFFF;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Notification Feed */
+        .notification-feed {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 90;
+        }
+
+        .notification {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border-left: 4px solid #FFFF00;
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.hide {
+            animation: slideOut 0.5s ease forwards;
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Achievement Popup */
+        .achievement-popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 10px;
+            padding: 20px;
+            color: #333;
+            text-align: center;
+            z-index: 250;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.5s ease;
+        }
+
+        .achievement-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .achievement-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .achievement-desc {
+            font-size: 16px;
+        }
+
+        /* Pause Menu */
+        .pause-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 350;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .pause-menu.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .pause-content {
+            background: linear-gradient(135deg, #1E90FF, #00BFFF);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            max-width: 400px;
+        }
+
+        .pause-title {
+            font-size: 36px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .pause-btn {
+            background: #FFFFFF;
+            color: #1E90FF;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            width: 80%;
+        }
+
+        .pause-btn:hover {
+            background: #F0F8FF;
+            transform: scale(1.05);
+        }
+
+        /* Accessibility Options */
+        .accessibility-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #1E90FF, #00BFFF);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            z-index: 360;
+            transition: transform 0.5s ease;
+        }
+
+        .accessibility-menu.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .accessibility-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .accessibility-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+        .toggle-switch.active {
+            background: #4CAF50;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(30px);
+        }
+
+        .accessibility-btn {
+            background: #FFFFFF;
+            color: #1E90FF;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .accessibility-btn:hover {
+            background: #F0F8FF;
+            transform: scale(1.05);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hud-panel {
+                padding: 10px;
+            }
+            
+            .status-bar {
+                width: 150px;
+                height: 15px;
+            }
+            
+            .minimap {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .inventory-slot {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .game-title {
+                font-size: 36px;
+            }
+            
+            .game-subtitle {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Loading Screen -->
+        <div id="loadingScreen" class="loading-screen">
+            <div class="loading-text">Loading Fishing Adventure...</div>
+            <div class="loading-bar">
+                <div id="loadingProgress" class="loading-progress"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <h1 class="game-title">Fishing Adventure</h1>
+            <h2 class="game-subtitle">100 Levels of Fishing Fun!</h2>
+            <button id="startBtn" class="start-btn">Start Game</button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <div id="soundToggle" class="sound-toggle">🔊</div>
+
+        <!-- HUD Container -->
+        <div class="hud-container">
+            <!-- Player Status -->
+            <div class="hud-panel player-status">
+                <div class="status-bar">
+                    <div id="healthBar" class="status-fill health-fill" style="width: 100%"></div>
+                    <div class="status-text">Health: <span id="healthText">100</span>/100</div>
+                </div>
+                <div class="status-bar">
+                    <div id="staminaBar" class="status-fill stamina-fill" style="width: 100%"></div>
+                    <div class="status-text">Stamina: <span id="staminaText">100</span>/100</div>
+                </div>
+                <div class="status-bar">
+                    <div id="xpBar" class="status-fill xp-fill" style="width: 0%"></div>
+                    <div class="status-text">XP: <span id="xpText">0</span>/<span id="xpMax">100</span></div>
+                </div>
+            </div>
+
+            <!-- Level & Score -->
+            <div class="hud-panel level-score">
+                <div class="level-indicator">Level: <span id="levelNum">1</span></div>
+                <div class="score-display">Score: <span id="scoreNum">0</span></div>
+                <div class="score-display">Time: <span id="timeNum">0</span>s</div>
+            </div>
+
+            <!-- Minimap -->
+            <div class="hud-panel">
+                <div class="minimap">
+                    <div class="minimap-player"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Feed -->
+        <div id="notificationFeed" class="notification-feed"></div>
+
+        <!-- Water Area -->
+        <div id="waterArea">
+            <!-- Fishing Rod -->
+            <div id="fishingRod">
+                <div id="fishingLine">
+                    <div id="hook"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory -->
+        <div class="inventory">
+            <div class="inventory-slot highlight" data-slot="0">
+                <span>Bait</span>
+                <span class="item-count">10</span>
+            </div>
+            <div class="inventory-slot" data-slot="1">
+                <span>Net</span>
+                <span class="item-count">3</span>
+            </div>
+            <div class="inventory-slot" data-slot="2">
+                <span>Lure</span>
+                <span class="item-count">5</span>
+            </div>
+            <div class="inventory-slot" data-slot="3">
+                <span>Rod</span>
+                <span class="item-count">1</span>
+            </div>
+            <div class="inventory-slot" data-slot="4">
+                <span>Box</span>
+                <span class="item-count">0</span>
+            </div>
+        </div>
+
+        <!-- Game Controls -->
+        <div class="game-controls">
+            <button id="castBtn" class="control-btn">Cast Line</button>
+            <button id="reelBtn" class="control-btn">Reel In</button>
+            <button id="pauseBtn" class="control-btn">Pause</button>
+        </div>
+
+        <!-- AI Commentary -->
+        <div id="aiCommentary" class="ai-commentary">
+            Welcome to Fishing Adventure! Cast your line to catch fish.
+        </div>
+
+        <!-- Level Complete Screen -->
+        <div id="levelComplete" class="level-complete">
+            <div class="complete-content">
+                <h2 class="complete-title">Level Complete!</h2>
+                <div class="complete-stats">
+                    <p>Score: <span id="completeScore">0</span></p>
+                    <p>Fish Caught: <span id="completeFish">0</span></p>
+                    <p>Time: <span id="completeTime">0</span>s</p>
+                    <p>Bonus: <span id="completeBonus">0</span></p>
+                </div>
+                <button id="nextLevelBtn" class="complete-btn">Next Level</button>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pauseMenu" class="pause-menu">
+            <div class="pause-content">
+                <h2 class="pause-title">Game Paused</h2>
+                <button id="resumeBtn" class="pause-btn">Resume</button>
+                <button id="restartBtn" class="pause-btn">Restart Level</button>
+                <button id="accessibilityBtn" class="pause-btn">Accessibility</button>
+                <button id="quitBtn" class="pause-btn">Quit Game</button>
+            </div>
+        </div>
+
+        <!-- Accessibility Menu -->
+        <div id="accessibilityMenu" class="accessibility-menu">
+            <h2 class="accessibility-title">Accessibility Options</h2>
+            <div class="accessibility-option">
+                <span>Text-to-Speech</span>
+                <div id="ttsToggle" class="toggle-switch active">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="accessibility-option">
+                <span>High Contrast</span>
+                <div id="contrastToggle" class="toggle-switch">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="accessibility-option">
+                <span>Larger Text</span>
+                <div id="textToggle" class="toggle-switch">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="accessibility-option">
+                <span>Colorblind Mode</span>
+                <div id="colorblindToggle" class="toggle-switch">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <button id="closeAccessibilityBtn" class="accessibility-btn">Apply & Close</button>
+        </div>
+
+        <!-- Achievement Popup -->
+        <div id="achievementPopup" class="achievement-popup">
+            <div class="achievement-title">Achievement Unlocked!</div>
+            <div class="achievement-desc" id="achievementDesc">First Catch</div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            currentLevel: 1,
+            score: 0,
+            health: 100,
+            stamina: 100,
+            xp: 0,
+            xpToNextLevel: 100,
+            fishCaught: 0,
+            timeElapsed: 0,
+            isPaused: false,
+            isGameOver: false,
+            soundEnabled: true,
+            ttsEnabled: true,
+            rodCast: false,
+            selectedInventorySlot: 0,
+            inventory: [
+                { name: 'Bait', count: 10 },
+                { name: 'Net', count: 3 },
+                { name: 'Lure', count: 5 },
+                { name: 'Rod', count: 1 },
+                { name: 'Box', count: 0 }
+            ],
+            achievements: [
+                { id: 'first_catch', name: 'First Catch', desc: 'Catch your first fish', unlocked: false },
+                { id: 'five_fish', name: 'Novice Angler', desc: 'Catch 5 fish in one level', unlocked: false },
+                { id: 'ten_fish', name: 'Experienced Fisher', desc: 'Catch 10 fish in one level', unlocked: false },
+                { id: 'perfect_level', name: 'Perfect Level', desc: 'Complete a level without losing health', unlocked: false },
+                { id: 'speed_demon', name: 'Speed Demon', desc: 'Complete a level in under 30 seconds', unlocked: false }
+            ]
+        };
+
+        // Level configurations
+        const levels = [
+            {
+                id: 1,
+                name: "Beginner's Pond",
+                description: "Learn the basics of fishing in this calm pond.",
+                timeLimit: 60,
+                targetScore: 100,
+                fishTypes: [
+                    { type: 'type1', speed: 1, points: 10, count: 5 }
+                ],
+                background: 'linear-gradient(to bottom, #87CEEB 0%, #1E90FF 100%)',
+                waterColor: 'linear-gradient(to bottom, rgba(0, 119, 190, 0.7) 0%, rgba(0, 50, 100, 0.9) 100%)'
+            },
+            {
+                id: 2,
+                name: "River Rapids",
+                description: "Faster fish in the flowing river.",
+                timeLimit: 90,
+                targetScore: 200,
+                fishTypes: [
+                    { type: 'type1', speed: 1.5, points: 10, count: 4 },
+                    { type: 'type2', speed: 2, points: 20, count: 3 }
+                ],
+                background: 'linear-gradient(to bottom, #4682B4 0%, #1E90FF 100%)',
+                waterColor: 'linear-gradient(to bottom, rgba(0, 100, 180, 0.7) 0%, rgba(0, 60, 120, 0.9) 100%)'
+            },
+            {
+                id: 3,
+                name: "Lake Depths",
+                description: "Deeper water with more variety of fish.",
+                timeLimit: 120,
+                targetScore: 350,
+                fishTypes: [
+                    { type: 'type1', speed: 1, points: 10, count: 3 },
+                    { type: 'type2', speed: 1.8, points: 20, count: 4 },
+                    { type: 'type3', speed: 2.5, points: 30, count: 3 }
+                ],
+                background: 'linear-gradient(to bottom, #1E90FF 0%, #000080 100%)',
+                waterColor: 'linear-gradient(to bottom, rgba(0, 80, 160, 0.7) 0%, rgba(0, 20, 60, 0.9) 100%)'
+            },
+            {
+                id: 4,
+                name: "Ocean Adventure",
+                description: "The vast ocean with rare and valuable fish.",
+                timeLimit: 150,
+                targetScore: 500,
+                fishTypes: [
+                    { type: 'type2', speed: 1.5, points: 20, count: 3 },
+                    { type: 'type3', speed: 2.2, points: 30, count: 4 },
+                    { type: 'type4', speed: 3, points: 50, count: 3 },
+                    { type: 'type5', speed: 3.5, points: 75, count: 2 }
+                ],
+                background: 'linear-gradient(to bottom, #00BFFF 0%, #00008B 100%)',
+                waterColor: 'linear-gradient(to bottom, rgba(0, 60, 180, 0.7) 0%, rgba(0, 10, 40, 0.9) 100%)'
+            },
+            {
+                id: 5,
+                name: "Mystic Waters",
+                description: "Legendary fish are said to inhabit these mysterious waters.",
+                timeLimit: 180,
+                targetScore: 750,
+                fishTypes: [
+                    { type: 'type3', speed: 2, points: 30, count: 3 },
+                    { type: 'type4', speed: 2.8, points: 50, count: 4 },
+                    { type: 'type5', speed: 3.8, points: 75, count: 3 },
+                    { type: 'type1', speed: 4.5, points: 100, count: 2 }
+                ],
+                background: 'linear-gradient(to bottom, #9370DB 0%, #4B0082 100%)',
+                waterColor: 'linear-gradient(to bottom, rgba(70, 30, 150, 0.7) 0%, rgba(20, 0, 60, 0.9) 100%)'
+            }
+        ];
+
+        // DOM Elements
+        const gameContainer = document.getElementById('gameContainer');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const loadingProgress = document.getElementById('loadingProgress');
+        const startScreen = document.getElementById('startScreen');
+        const startBtn = document.getElementById('startBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const waterArea = document.getElementById('waterArea');
+        const fishingRod = document.getElementById('fishingRod');
+        const fishingLine = document.getElementById('fishingLine');
+        const hook = document.getElementById('hook');
+        const healthBar = document.getElementById('healthBar');
+        const healthText = document.getElementById('healthText');
+        const staminaBar = document.getElementById('staminaBar');
+        const staminaText = document.getElementById('staminaText');
+        const xpBar = document.getElementById('xpBar');
+        const xpText = document.getElementById('xpText');
+        const xpMax = document.getElementById('xpMax');
+        const levelNum = document.getElementById('levelNum');
+        const scoreNum = document.getElementById('scoreNum');
+        const timeNum = document.getElementById('timeNum');
+        const castBtn = document.getElementById('castBtn');
+        const reelBtn = document.getElementById('reelBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const aiCommentary = document.getElementById('aiCommentary');
+        const levelComplete = document.getElementById('levelComplete');
+        const completeScore = document.getElementById('completeScore');
+        const completeFish = document.getElementById('completeFish');
+        const completeTime = document.getElementById('completeTime');
+        const completeBonus = document.getElementById('completeBonus');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const pauseMenu = document.getElementById('pauseMenu');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const accessibilityBtn = document.getElementById('accessibilityBtn');
+        const quitBtn = document.getElementById('quitBtn');
+        const accessibilityMenu = document.getElementById('accessibilityMenu');
+        const ttsToggle = document.getElementById('ttsToggle');
+        const contrastToggle = document.getElementById('contrastToggle');
+        const textToggle = document.getElementById('textToggle');
+        const colorblindToggle = document.getElementById('colorblindToggle');
+        const closeAccessibilityBtn = document.getElementById('closeAccessibilityBtn');
+        const achievementPopup = document.getElementById('achievementPopup');
+        const achievementDesc = document.getElementById('achievementDesc');
+        const notificationFeed = document.getElementById('notificationFeed');
+        const minimap = document.querySelector('.minimap');
+
+        // Sound Effects (simulated with Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            if (!gameState.soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Sound effect functions
+        function playCastSound() {
+            playSound(220, 0.3);
+            setTimeout(() => playSound(180, 0.3), 100);
+        }
+
+        function playReelSound() {
+            playSound(300, 0.2);
+            setTimeout(() => playSound(350, 0.2), 100);
+            setTimeout(() => playSound(400, 0.2), 200);
+        }
+
+        function playCatchSound() {
+            playSound(500, 0.5);
+            setTimeout(() => playSound(600, 0.5), 200);
+        }
+
+        function playMissSound() {
+            playSound(150, 0.5);
+        }
+
+        function playLevelCompleteSound() {
+            playSound(400, 0.2);
+            setTimeout(() => playSound(500, 0.2), 100);
+            setTimeout(() => playSound(600, 0.2), 200);
+            setTimeout(() => playSound(700, 0.5), 300);
+        }
+
+        // AI Commentary
+        function showAICommentary(message, duration = 3000) {
+            aiCommentary.textContent = message;
+            aiCommentary.classList.add('show');
+            
+            if (gameState.ttsEnabled && 'speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(message);
+                speechSynthesis.speak(utterance);
+            }
+            
+            setTimeout(() => {
+                aiCommentary.classList.remove('show');
+            }, duration);
+        }
+
+        // Notification System
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notificationFeed.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('hide');
+                setTimeout(() => {
+                    notificationFeed.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+
+        // Achievement System
+        function unlockAchievement(achievementId) {
+            const achievement = gameState.achievements.find(a => a.id === achievementId);
+            if (achievement && !achievement.unlocked) {
+                achievement.unlocked = true;
+                achievementDesc.textContent = achievement.name;
+                achievementPopup.classList.add('show');
+                playSound(800, 1.0);
+                
+                showNotification(`Achievement Unlocked: ${achievement.name}`);
+                
+                setTimeout(() => {
+                    achievementPopup.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize game
+        function initGame() {
+            // Simulate loading
+            let progress = 0;
+            const loadingInterval = setInterval(() => {
+                progress += 10;
+                loadingProgress.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(loadingInterval);
+                    setTimeout(() => {
+                        loadingScreen.classList.add('hide');
+                    }, 500);
+                }
+            }, 100);
+            
+            // Event listeners
+            startBtn.addEventListener('click', startGame);
+            soundToggle.addEventListener('click', toggleSound);
+            castBtn.addEventListener('click', castLine);
+            reelBtn.addEventListener('click', reelIn);
+            pauseBtn.addEventListener('click', togglePause);
+            nextLevelBtn.addEventListener('click', nextLevel);
+            resumeBtn.addEventListener('click', togglePause);
+            restartBtn.addEventListener('click', restartLevel);
+            accessibilityBtn.addEventListener('click', showAccessibilityMenu);
+            quitBtn.addEventListener('click', quitGame);
+            closeAccessibilityBtn.addEventListener('click', closeAccessibilityMenu);
+            
+            // Inventory slot selection
+            document.querySelectorAll('.inventory-slot').forEach((slot, index) => {
+                slot.addEventListener('click', () => selectInventorySlot(index));
+            });
+            
+            // Toggle switches
+            ttsToggle.addEventListener('click', () => toggleSwitch(ttsToggle));
+            contrastToggle.addEventListener('click', () => toggleSwitch(contrastToggle));
+            textToggle.addEventListener('click', () => toggleSwitch(textToggle));
+            colorblindToggle.addEventListener('click', () => toggleSwitch(colorblindToggle));
+            
+            // Keyboard controls
+            document.addEventListener('keydown', handleKeyPress);
+        }
+
+        // Start game
+        function startGame() {
+            startScreen.classList.add('hide');
+            resetGameState();
+            loadLevel(gameState.currentLevel);
+            startGameTimer();
+            showAICommentary("Welcome to Fishing Adventure! Cast your line to catch fish.");
+        }
+
+        // Reset game state
+        function resetGameState() {
+            gameState.score = 0;
+            gameState.health = 100;
+            gameState.stamina = 100;
+            gameState.xp = 0;
+            gameState.fishCaught = 0;
+            gameState.timeElapsed = 0;
+            gameState.isPaused = false;
+            gameState.isGameOver = false;
+            gameState.rodCast = false;
+            
+            updateUI();
+        }
+
+        // Load level
+        function loadLevel(levelId) {
+            const level = levels.find(l => l.id === levelId);
+            if (!level) {
+                showAICommentary("Congratulations! You've completed all levels!");
+                return;
+            }
+            
+            // Clear existing fish
+            document.querySelectorAll('.fish').forEach(fish => fish.remove());
+            
+            // Set level background
+            gameContainer.style.background = level.background;
+            waterArea.style.background = level.waterColor;
+            
+            // Update UI
+            levelNum.textContent = levelId;
+            scoreNum.textContent = gameState.score;
+            
+            // Create fish for the level
+            level.fishTypes.forEach(fishType => {
+                for (let i = 0; i < fishType.count; i++) {
+                    createFish(fishType.type, fishType.speed, fishType.points);
+                }
+            });
+            
+            // Update minimap
+            updateMinimap();
+            
+            // Show level message
+            showAICommentary(`Level ${levelId}: ${level.name}. ${level.description}`);
+            showNotification(`Level ${levelId}: ${level.name}`);
+        }
+
+        // Create fish
+        function createFish(type, speed, points) {
+            const fish = document.createElement('div');
+            fish.className = `fish ${type}`;
+            fish.dataset.speed = speed;
+            fish.dataset.points = points;
+            
+            // Random position
+            const waterHeight = waterArea.offsetHeight;
+            const waterWidth = waterArea.offsetWidth;
+            const fishHeight = 30;
+            const fishWidth = 60;
+            
+            const randomY = Math.random() * (waterHeight - fishHeight);
+            const randomX = Math.random() * (waterWidth - fishWidth);
+            
+            fish.style.top = `${randomY}px`;
+            fish.style.left = `${randomX}px`;
+            
+            // Random direction
+            const direction = Math.random() > 0.5 ? 1 : -1;
+            fish.dataset.direction = direction;
+            
+            // Add click event
+            fish.addEventListener('click', () => catchFish(fish));
+            
+            waterArea.appendChild(fish);
+            
+            // Start fish movement
+            moveFish(fish);
+        }
+
+        // Move fish
+        function moveFish(fish) {
+            if (gameState.isPaused || gameState.isGameOver) return;
+            
+            const speed = parseFloat(fish.dataset.speed);
+            const direction = parseFloat(fish.dataset.direction);
+            const currentLeft = parseFloat(fish.style.left);
+            const currentTop = parseFloat(fish.style.top);
+            
+            // Calculate new position
+            let newLeft = currentLeft + (speed * direction);
+            let newTop = currentTop + (Math.random() - 0.5) * 2;
+            
+            // Boundary check
+            const waterWidth = waterArea.offsetWidth;
+            const waterHeight = waterArea.offsetHeight;
+            const fishWidth = 60;
+            const fishHeight = 30;
+            
+            if (newLeft <= 0 || newLeft >= waterWidth - fishWidth) {
+                // Change direction
+                fish.dataset.direction = direction * -1;
+                newLeft = currentLeft + (speed * parseFloat(fish.dataset.direction));
+                
+                // Flip fish image
+                fish.style.transform = `scaleX(${parseFloat(fish.dataset.direction)})`;
+            }
+            
+            if (newTop <= 0 || newTop >= waterHeight - fishHeight) {
+                newTop = Math.max(0, Math.min(waterHeight - fishHeight, newTop));
+            }
+            
+            // Update position
+            fish.style.left = `${newLeft}px`;
+            fish.style.top = `${newTop}px`;
+            
+            // Continue movement
+            setTimeout(() => moveFish(fish), 50);
+        }
+
+        // Cast fishing line
+        function castLine() {
+            if (gameState.rodCast || gameState.isPaused || gameState.isGameOver) return;
+            
+            if (gameState.stamina < 10) {
+                showAICommentary("Not enough stamina to cast the line!");
+                return;
+            }
+            
+            gameState.rodCast = true;
+            gameState.stamina -= 10;
+            updateUI();
+            
+            // Animate rod
+            fishingRod.style.transform = 'translateX(-50%) rotate(-30deg)';
+            
+            // Extend line
+            fishingLine.style.height = '300px';
+            
+            // Play sound
+            playCastSound();
+            
+            // Show commentary
+            const messages = [
+                "Line cast! Wait for a fish to bite.",
+                "Good cast! Be patient for a bite.",
+                "Line is in the water. Watch for movement!"
+            ];
+            showAICommentary(messages[Math.floor(Math.random() * messages.length)]);
+            
+            // Auto-reel after some time if no fish caught
+            setTimeout(() => {
+                if (gameState.rodCast) {
+                    showAICommentary("No fish biting. Try reeling in and casting again.");
+                    reelIn();
+                }
+            }, 5000);
+        }
+
+        // Reel in fishing line
+        function reelIn() {
+            if (!gameState.rodCast || gameState.isPaused || gameState.isGameOver) return;
+            
+            gameState.rodCast = false;
+            
+            // Animate rod
+            fishingRod.style.transform = 'translateX(-50%) rotate(0deg)';
+            
+            // Retract line
+            fishingLine.style.height = '0px';
+            
+            // Play sound
+            playReelSound();
+            
+            // Show commentary
+            const messages = [
+                "Line reeled in. Cast again when ready.",
+                "Ready for the next cast!",
+                "Line retrieved. Try a different spot."
+            ];
+            showAICommentary(messages[Math.floor(Math.random() * messages.length)]);
+        }
+
+        // Catch fish
+        function catchFish(fish) {
+            if (!gameState.rodCast || gameState.isPaused || gameState.isGameOver) return;
+            
+            const points = parseInt(fish.dataset.points);
+            gameState.score += points;
+            gameState.fishCaught += 1;
+            gameState.xp += points;
+            
+            // Check for level up
+            if (gameState.xp >= gameState.xpToNextLevel) {
+                levelUp();
+            }
+            
+            // Update UI
+            updateUI();
+            
+            // Remove fish
+            fish.remove();
+            
+            // Reel in line
+            reelIn();
+            
+            // Play sound
+            playCatchSound();
+            
+            // Show commentary
+            const messages = [
+                `Great catch! You earned ${points} points.`,
+                `Nice fish! ${points} points added to your score.`,
+                `Excellent! That fish was worth ${points} points.`
+            ];
+            showAICommentary(messages[Math.floor(Math.random() * messages.length)]);
+            
+            // Check achievements
+            if (gameState.fishCaught === 1) {
+                unlockAchievement('first_catch');
+            }
+            if (gameState.fishCaught === 5) {
+                unlockAchievement('five_fish');
+            }
+            if (gameState.fishCaught === 10) {
+                unlockAchievement('ten_fish');
+            }
+            
+            // Update minimap
+            updateMinimap();
+            
+            // Check level completion
+            checkLevelCompletion();
+        }
+
+        // Level up
+        function levelUp() {
+            gameState.xp -= gameState.xpToNextLevel;
+            gameState.xpToNextLevel = Math.floor(gameState.xpToNextLevel * 1.5);
+            gameState.health = Math.min(100, gameState.health + 20);
+            gameState.stamina = 100;
+            
+            showNotification("Level Up! Health and stamina restored.");
+            showAICommentary("Level up! Your health and stamina have been restored.");
+            
+            // Play level up sound
+            playSound(600, 0.2);
+            setTimeout(() => playSound(700, 0.2), 100);
+            setTimeout(() => playSound(800, 0.2), 200);
+            setTimeout(() => playSound(900, 0.5), 300);
+        }
+
+        // Check level completion
+        function checkLevelCompletion() {
+            const level = levels.find(l => l.id === gameState.currentLevel);
+            if (!level) return;
+            
+            if (gameState.score >= level.targetScore) {
+                completeLevel();
+            }
+        }
+
+        // Complete level
+        function completeLevel() {
+            gameState.isPaused = true;
+            
+            // Calculate bonus
+            const timeBonus = Math.max(0, (level.timeLimit - gameState.timeElapsed) * 2);
+            const healthBonus = gameState.health * 5;
+            const totalBonus = timeBonus + healthBonus;
+            
+            // Update UI
+            completeScore.textContent = gameState.score;
+            completeFish.textContent = gameState.fishCaught;
+            completeTime.textContent = gameState.timeElapsed;
+            completeBonus.textContent = totalBonus;
+            
+            // Show level complete screen
+            levelComplete.classList.add('show');
+            
+            // Play sound
+            playLevelCompleteSound();
+            
+            // Check achievements
+            if (gameState.health === 100) {
+                unlockAchievement('perfect_level');
+            }
+            if (gameState.timeElapsed < 30) {
+                unlockAchievement('speed_demon');
+            }
+        }
+
+        // Next level
+        function nextLevel() {
+            levelComplete.classList.remove('show');
+            gameState.currentLevel++;
+            resetGameState();
+            loadLevel(gameState.currentLevel);
+        }
+
+        // Restart level
+        function restartLevel() {
+            pauseMenu.classList.remove('hide');
+            resetGameState();
+            loadLevel(gameState.currentLevel);
+        }
+
+        // Toggle pause
+        function togglePause() {
+            gameState.isPaused = !gameState.isPaused;
+            pauseMenu.classList.toggle('show', gameState.isPaused);
+        }
+
+        // Show accessibility menu
+        function showAccessibilityMenu() {
+            pauseMenu.classList.remove('show');
+            accessibilityMenu.classList.add('show');
+        }
+
+        // Close accessibility menu
+        function closeAccessibilityMenu() {
+            accessibilityMenu.classList.remove('show');
+            pauseMenu.classList.add('show');
+            
+            // Apply accessibility settings
+            applyAccessibilitySettings();
+        }
+
+        // Toggle switch
+        function toggleSwitch(toggle) {
+            toggle.classList.toggle('active');
+        }
+
+        // Apply accessibility settings
+        function applyAccessibilitySettings() {
+            // Text-to-speech
+            gameState.ttsEnabled = ttsToggle.classList.contains('active');
+            
+            // High contrast
+            if (contrastToggle.classList.contains('active')) {
+                document.body.style.filter = 'contrast(1.5)';
+            } else {
+                document.body.style.filter = 'none';
+            }
+            
+            // Larger text
+            if (textToggle.classList.contains('active')) {
+                document.body.style.fontSize = '120%';
+            } else {
+                document.body.style.fontSize = '100%';
+            }
+            
+            // Colorblind mode
+            if (colorblindToggle.classList.contains('active')) {
+                document.documentElement.style.filter = 'saturate(0.5)';
+            } else {
+                document.documentElement.style.filter = 'none';
+            }
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            soundToggle.textContent = gameState.soundEnabled ? '🔊' : '🔇';
+            
+            if (gameState.soundEnabled) {
+                playSound(440, 0.2);
+            }
+        }
+
+        // Select inventory slot
+        function selectInventorySlot(index) {
+            if (gameState.isPaused || gameState.isGameOver) return;
+            
+            document.querySelectorAll('.inventory-slot').forEach(slot => {
+                slot.classList.remove('highlight');
+            });
+            
+            document.querySelector(`.inventory-slot[data-slot="${index}"]`).classList.add('highlight');
+            gameState.selectedInventorySlot = index;
+            
+            // Use item
+            useInventoryItem(index);
+        }
+
+        // Use inventory item
+        function useInventoryItem(index) {
+            const item = gameState.inventory[index];
+            
+            if (item.count <= 0) {
+                showAICommentary(`You don't have any ${item.name} left!`);
+                return;
+            }
+            
+            switch (index) {
+                case 0: // Bait
+                    item.count--;
+                    showAICommentary("Bait used! Fish will be more attracted to your line.");
+                    // Increase chance of fish biting
+                    break;
+                    
+                case 1: // Net
+                    item.count--;
+                    showAICommentary("Net used! You can catch multiple fish at once now.");
+                    // Enable net mode
+                    break;
+                    
+                case 2: // Lure
+                    item.count--;
+                    showAICommentary("Lure used! Rare fish will be more likely to appear.");
+                    // Attract rare fish
+                    break;
+                    
+                case 3: // Rod
+                    showAICommentary("Rod selected! This is your default fishing equipment.");
+                    break;
+                    
+                case 4: // Fish Box
+                    if (item.count > 0) {
+                        item.count--;
+                        gameState.health = Math.min(100, gameState.health + 30);
+                        showAICommentary("Fish box used! Health restored.");
+                    }
+                    break;
+            }
+            
+            updateInventoryUI();
+        }
+
+        // Update inventory UI
+        function updateInventoryUI() {
+            document.querySelectorAll('.inventory-slot').forEach((slot, index) => {
+                const item = gameState.inventory[index];
+                const countElement = slot.querySelector('.item-count');
+                countElement.textContent = item.count;
+            });
+        }
+
+        // Update minimap
+        function updateMinimap() {
+            // Clear existing fish on minimap
+            document.querySelectorAll('.minimap-fish').forEach(fish => fish.remove());
+            
+            // Add fish to minimap
+            document.querySelectorAll('.fish').forEach(fish => {
+                const minimapFish = document.createElement('div');
+                minimapFish.className = 'minimap-fish';
+                
+                // Calculate position on minimap
+                const fishX = parseFloat(fish.style.left);
+                const fishY = parseFloat(fish.style.top);
+                const waterWidth = waterArea.offsetWidth;
+                const waterHeight = waterArea.offsetHeight;
+                
+                const minimapX = (fishX / waterWidth) * 130 + 10;
+                const minimapY = (fishY / waterHeight) * 130 + 10;
+                
+                minimapFish.style.left = `${minimapX}px`;
+                minimapFish.style.top = `${minimapY}px`;
+                
+                minimap.appendChild(minimapFish);
+            });
+        }
+
+        // Update UI
+        function updateUI() {
+            // Health
+            healthBar.style.width = `${gameState.health}%`;
+            healthText.textContent = gameState.health;
+            
+            // Stamina
+            staminaBar.style.width = `${gameState.stamina}%`;
+            staminaText.textContent = gameState.stamina;
+            
+            // XP
+            xpBar.style.width = `${(gameState.xp / gameState.xpToNextLevel) * 100}%`;
+            xpText.textContent = gameState.xp;
+            xpMax.textContent = gameState.xpToNextLevel;
+            
+            // Score
+            scoreNum.textContent = gameState.score;
+            
+            // Time
+            timeNum.textContent = gameState.timeElapsed;
+            
+            // Inventory
+            updateInventoryUI();
+        }
+
+        // Game timer
+        function startGameTimer() {
+            const timerInterval = setInterval(() => {
+                if (gameState.isPaused || gameState.isGameOver) {
+                    return;
+                }
+                
+                gameState.timeElapsed++;
+                updateUI();
+                
+                // Regenerate stamina slowly
+                if (gameState.stamina < 100) {
+                    gameState.stamina = Math.min(100, gameState.stamina + 1);
+                    updateUI();
+                }
+                
+                // Check time limit
+                const level = levels.find(l => l.id === gameState.currentLevel);
+                if (level && gameState.timeElapsed >= level.timeLimit) {
+                    // Time's up!
+                    showAICommentary("Time's up! Try to reach the target score faster next time.");
+                    clearInterval(timerInterval);
+                    completeLevel();
+                }
+                
+                // Update minimap periodically
+                if (gameState.timeElapsed % 5 === 0) {
+                    updateMinimap();
+                }
+            }, 1000);
+        }
+
+        // Handle keyboard controls
+        function handleKeyPress(e) {
+            if (gameState.isGameOver) return;
+            
+            switch (e.key) {
+                case ' ':
+                case 'Enter':
+                    if (gameState.rodCast) {
+                        reelIn();
+                    } else {
+                        castLine();
+                    }
+                    break;
+                    
+                case 'p':
+                case 'P':
+                    togglePause();
+                    break;
+                    
+                case '1':
+                case '2':
+                case '3':
+                case '4':
+                case '5':
+                    const slotIndex = parseInt(e.key) - 1;
+                    if (slotIndex < gameState.inventory.length) {
+                        selectInventorySlot(slotIndex);
+                    }
+                    break;
+                    
+                case 'm':
+                case 'M':
+                    toggleSound();
+                    break;
+            }
+        }
+
+        // Quit game
+        function quitGame() {
+            if (confirm('Are you sure you want to quit the game?')) {
+                window.location.reload();
+            }
+        }
+
+        // Initialize the game when the page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
